@@ -266,7 +266,7 @@ class Generator(generator.Generator):
 
     types = set(self._GetFullMojomNameForKind(typename)
                 for typename in
-                self.module.structs + all_enums + self.module.unions)
+                list(self.module.structs) + all_enums + list(self.module.unions))
     headers = set()
     for typename, typemap in self.typemap.items():
       if typename in types:
@@ -853,7 +853,8 @@ class Generator(generator.Generator):
       if param_counts[-1] != version.num_fields:
         param_counts.append(version.num_fields)
 
-    ordinal_fields = sorted(struct.fields, key=lambda field: field.ordinal)
+    ordinal_fields = sorted(struct.fields,
+                            key=lambda field: (field.ordinal is None, field.ordinal or 0))
     return (StructConstructor(struct.fields, ordinal_fields[:param_count])
             for param_count in param_counts)
 

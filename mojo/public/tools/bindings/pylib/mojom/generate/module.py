@@ -154,7 +154,10 @@ class ReferenceKind(Kind):
          print(b.name)  # Outputs 'test_struct_2'.
     """
     def Get(self):
-      return self.shared_definition[name]
+      try:
+        return self.shared_definition[name]
+      except KeyError:
+        raise AttributeError(name)
 
     def Set(self, value):
       self.shared_definition[name] = value

@@ -127,9 +127,9 @@ def ScrambleMethodOrdinals(interfaces, salt):
         # to be very strong, cryptographically. It just needs to be non-trivial
         # to guess the results without the secret salt, in order to make it
         # harder for a compromised process to send fake Mojo messages.
-        sha256 = hashlib.sha256(salt)
-        sha256.update(interface.mojom_name)
-        sha256.update(str(i))
+        sha256 = hashlib.sha256(salt.encode('utf-8') if isinstance(salt, str) else salt)
+        sha256.update(interface.mojom_name.encode('utf-8') if isinstance(interface.mojom_name, str) else interface.mojom_name)
+        sha256.update(str(i).encode('utf-8'))
         # Take the first 4 bytes as a little-endian uint32.
         ordinal = struct.unpack('<L', sha256.digest()[:4])[0]
         # Trim to 31 bits, so it always fits into a Java (signed) int.
@@ -146,7 +146,10 @@ def ScrambleMethodOrdinals(interfaces, salt):
 
 def ReadFileContents(filename):
   with open(filename, 'rb') as f:
-    return f.read()
+    content = f.read()
+    if isinstance(content, bytes):
+      return content.decode('utf-8')
+    return content
 
 
 class MojomProcessor(object):

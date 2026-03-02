@@ -84,6 +84,8 @@ def WriteFile(contents, full_path):
 
   # Dump the data to disk.
   with open(full_path, "wb") as f:
+    if isinstance(contents, str):
+      contents = contents.encode('utf-8')
     f.write(contents)
 
 
